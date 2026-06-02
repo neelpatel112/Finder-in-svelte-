@@ -46,7 +46,24 @@ src/
 ├── Finder.svelte           # Root component — wires everything together
 └── main.ts                 # Entry point + shell integration
 ```
+## File types support
 
+**60+ file types** — RAW camera formats (CR2/CR3/NEF/ARW/DNG), HEIC, PSD, AI, Sketch, Figma, Markdown, JSON, CSV, XML, HTML, EPUB, RTF, audio variants (FLAC/AIFF/ALAC), video variants (M4V/WMV), IPSW, fonts (TTF/OTF/WOFF), 3D models (OBJ/FBX/GLTF/STL/BLEND), SQLite/DB, ISO, executables — every type has its own colour, emoji, and kind label.
+
+**3 new components**
+- `TextEditor.svelte` — dark-themed in-finder code/text editor with line numbers, auto-save (debounced), Tab→spaces, ⌘S force save, word/line/char counter, and a dirty-state indicator
+- `AudioPlayer.svelte` — full music player with seek bar, volume slider, ±10s skip, and an animated waveform visualizer driven by the stored base64 audio
+- `QuickLook.svelte` — Space bar overlay that previews images, audio, video, code (with line numbers), CSV as a sortable table, fonts with sample text, and a graceful fallback for every other type
+
+**VFS upgrades**
+- Sort engine: by name, size, date modified, date created, or kind — with direction toggle
+- Clipboard: cut / copy / paste across folders (⌘C, ⌘X, ⌘V)
+- Starring, locking, and tagging per file — tags are colour-coded and persistent
+- `getStarred()`, `getRecents()`, `getByTag()` query helpers
+
+**Navigation modes** — folder, Recents, Starred, Trash, Tag, and Search are all first-class nav states managed by a single `NavState` store
+
+**Keyboard shortcuts** — ⌘A select all · ⌘C/X/V copy/cut/paste · ⌘⌫ move to trash · ⌘I get info · Space quick look · Escape deselect
 ---
 
 ## How the VFS Works
