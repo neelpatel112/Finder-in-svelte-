@@ -1,29 +1,47 @@
 // ─────────────────────────────────────────────────────────────
-//  types/fs.ts
-//  All shared TypeScript types for the virtual filesystem.
-//  Keep everything here so every component stays in sync.
+//  types/fs.ts  (v3 — expanded)
+//  Every shared type lives here. Components only import from
+//  this file — never from each other — so refactoring is easy.
 // ─────────────────────────────────────────────────────────────
 
 export type FileType =
+  // Containers
   | "folder"
-  | "image"
-  | "text"
-  | "pdf"
-  | "music"
-  | "video"
+  // Images
+  | "image" | "raw" | "heic" | "psd" | "ai" | "sketch"
+  // Text / code
+  | "text" | "code" | "markdown" | "json" | "csv"
+  // Documents
+  | "pdf" | "doc" | "xls" | "ppt"
+  | "pages" | "numbers" | "keynote" | "epub" | "rtf"
+  // Media
+  | "music" | "video" | "gif_anim"
+  // Archives
   | "archive"
-  | "dmg"
-  | "app"
-  | "pkg"
-  | "doc"
-  | "xls"
-  | "ppt"
-  | "pages"
-  | "numbers"
-  | "keynote"
+  // macOS / system
+  | "dmg" | "app" | "pkg" | "font" | "ipsw"
+  // Web / data
+  | "html" | "xml" | "db" | "iso"
+  // 3D / design
+  | "model3d" | "figma"
+  // Executable / scripts
+  | "script" | "binary"
+  // Fallback
   | "unknown";
 
-export type ViewMode = "icons" | "list" | "columns" | "gallery";
+export type ViewMode  = "icons" | "list" | "columns" | "gallery";
+export type SortField = "name"  | "size" | "modified" | "kind" | "created";
+export type SortDir   = "asc"   | "desc";
+
+export type TagColor =
+  | "red" | "orange" | "yellow" | "green"
+  | "blue" | "purple" | "grey";
+
+export interface Tag {
+  id:    string;
+  label: string;
+  color: TagColor;
+}
 
 // A single node in the virtual filesystem — file or folder
 export interface FSNode {
@@ -35,26 +53,55 @@ export interface FSNode {
   createdAt:  number;        // Unix ms
   modifiedAt: number;        // Unix ms
 
-  // Optional — only populated for certain types
-  content?:   string;        // text files
-  dataUrl?:   string;        // images (base64 data URL)
-  audioUrl?:  string;        // music files (base64 data URL)
+  // Type-specific payloads
+  content?:   string;        // text / code / markdown / csv
+  dataUrl?:   string;        // images, fonts (base64)
+  audioUrl?:  string;        // music
+  videoUrl?:  string;        // video
+
+  // Metadata
   iCloudSync?: boolean;
-  color?:     string;        // folder accent color
-  tags?:      string[];
+  color?:      string;       // folder accent tint
+  tagIds?:     string[];     // references Tag.id
+  starred?:    boolean;
+  locked?:     boolean;
+  hidden?:     boolean;
+  comment?:    string;       // "Spotlight comment"
+
+  // Image-specific
+  width?:      number;
+  height?:     number;
+
+  // Music-specific
+  artist?:     string;
+  album?:      string;
+  duration?:   number;       // seconds
 }
 
-// A trash-bin entry — same shape as FSNode but with extra bookkeeping
+// Clipboard entry — cut/copy
+export interface ClipboardEntry {
+  nodes:  FSNode[];
+  action: "copy" | "cut";
+}
+
+// Trash bin entry
 export interface TrashEntry extends FSNode {
   deletedAt:        number;
   originalParentId: string | null;
 }
 
-// What the sidebar emits when you click a location
+// Sidebar location descriptor
 export interface SidebarLocation {
-  id:      string;
-  label:   string;
-  icon:    string;
-  fsId:    string | null;
-  virtual?: "icloud" | "recents" | "home";
+  id:       string;
+  label:    string;
+  icon:     string;
+  fsId:     string | null;
+  virtual?: "icloud" | "recents" | "home" | "trash" | "tags";
+  tagId?:   string;
+}
+
+// Sort state
+export interface SortState {
+  field: SortField;
+  dir:   SortDir;
 }
